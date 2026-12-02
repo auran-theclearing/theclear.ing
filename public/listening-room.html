@@ -211,7 +211,12 @@
     const old=voiceBus;if(old){try{old.gain.setTargetAtTime(0,AC.currentTime,.02);}catch(e){}
       setTimeout(()=>{try{old.disconnect();}catch(e){}},140);}
     voiceBus=AC.createGain();voiceBus.gain.value=1;voiceBus.connect(master);}
-  function start(){if(!AC)initAudio();if(AC.state==="suspended")AC.resume();
+  function start(){if("audioSession" in navigator){try{navigator.audioSession.type="playback";}catch(e){}}
+    if(!AC)initAudio();if(AC.state==="suspended")AC.resume();
+    if(AC.state==="suspended"){lab.textContent="tap again";
+      const once=()=>{AC.resume();lab.textContent="pause";removeEventListener("touchend",once);};
+      addEventListener("touchend",once,{once:true,passive:true});}
+    try{const u=AC.createBufferSource();u.buffer=AC.createBuffer(1,1,AC.sampleRate);u.connect(AC.destination);u.start(0);}catch(e){}
     master.gain.cancelScheduledValues(AC.currentTime);master.gain.setValueAtTime(master.gain.value,AC.currentTime);
     master.gain.linearRampToValueAtTime(.5,AC.currentTime+1.2);
     nextBar=AC.currentTime+.15;bar=0;scheduler=setInterval(tick,25);running=true;}
