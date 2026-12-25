@@ -44,8 +44,10 @@
   button.again{background:none; border:0; color:var(--dim); font:inherit; font-size:12px; letter-spacing:.28em;
     text-transform:uppercase; cursor:pointer; padding:14px 6px; opacity:0; transition:opacity .4s}
   button.again.show{opacity:1} button.again:hover{color:var(--ink)}
-  footer{position:fixed; bottom:0; left:0; right:0; padding:20px 26px; font-size:11px; letter-spacing:.14em;
+  footer{position:fixed; bottom:0; left:0; right:0; padding:18px 26px 20px; font-size:11px; letter-spacing:.14em;
     color:#5f5749; text-transform:uppercase}
+  footer .how{max-width:62ch; margin:0 auto 8px; line-height:1.75; letter-spacing:.06em; text-transform:none; font-size:11.5px}
+  footer .sig{margin:0}
   footer b{color:var(--dim); font-weight:400}
   @media (max-width:520px){ .die{width:88px;height:88px;font-size:28px} .line{min-height:5.6em} }
 </style>
@@ -61,7 +63,10 @@
   <button class="again" id="again">again</button>
 </main>
 
-<footer>one sentence each, never more than one move ahead &middot; <b>olivia &amp; auran</b></footer>
+<footer>
+  <p class="how">26 who, 25 wants, 25 in the way &mdash; 16,250 sentences. A 20 breaks it open; a 1 goes wrong. One at a time, the way you write.</p>
+  <p class="sig">one sentence each, never more than one move ahead &middot; <b>olivia &amp; auran</b></p>
+</footer>
 
 <script>
 const WHO = ["The innkeeper","A drunk cartographer","The youngest person in the room","A dog with a job",
