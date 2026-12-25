@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>one move ahead</title>
+<style>
+  :root{
+    --ink:#efe6d6; --dim:#a2947e; --paper:#14110e; --line:#2b241c; --lit:#f0c987; --bad:#c97a5e;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:radial-gradient(120% 90% at 50% 0%, #1d1813 0%, var(--paper) 62%);
+    color:var(--ink); font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:6vh 6vw; text-align:center; -webkit-font-smoothing:antialiased;
+  }
+  header{position:fixed; top:0; left:0; right:0; padding:22px 26px; display:flex; justify-content:space-between;
+    font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:var(--dim); pointer-events:none}
+  h1{font-size:13px; letter-spacing:.34em; text-transform:uppercase; color:var(--dim); font-weight:400; margin:0 0 4vh}
+  .die{
+    width:104px; height:104px; border:1px solid var(--line); border-radius:16px; background:#191510;
+    display:grid; place-items:center; font-size:34px; color:var(--ink); cursor:pointer; user-select:none;
+    transition:transform .12s ease, border-color .3s, color .3s; box-shadow:0 18px 40px -22px #000 inset;
+  }
+  .die:hover{border-color:#463a2c}
+  .die:active{transform:translateY(2px) scale(.985)}
+  .die.rolling{animation:tumble .5s ease-in-out}
+  @keyframes tumble{
+    0%{transform:rotate(0) scale(1)} 25%{transform:rotate(-9deg) scale(.96)}
+    55%{transform:rotate(7deg) scale(1.03)} 100%{transform:rotate(0) scale(1)}
+  }
+  .die.twenty{border-color:var(--lit); color:var(--lit)}
+  .die.one{border-color:var(--bad); color:var(--bad)}
+  .rule{width:min(520px,80vw); height:1px; background:linear-gradient(90deg,transparent,var(--line),transparent); margin:5vh 0}
+  .line{font-size:clamp(20px,3.1vw,31px); line-height:1.45; max-width:20ch; min-height:4.4em;
+    display:flex; align-items:center; justify-content:center; margin:0}
+  .line .who{color:var(--ink)}
+  .line .tag{display:block; font-size:11px; letter-spacing:.24em; text-transform:uppercase; margin-bottom:.9em; color:var(--dim)}
+  .tag.lit{color:var(--lit)} .tag.bad{color:var(--bad)}
+  .line em{font-style:normal; color:var(--lit)}
+  .line.bad em{color:var(--bad)}
+  button.again{background:none; border:0; color:var(--dim); font:inherit; font-size:12px; letter-spacing:.28em;
+    text-transform:uppercase; cursor:pointer; padding:14px 6px; opacity:0; transition:opacity .4s}
+  button.again.show{opacity:1} button.again:hover{color:var(--ink)}
+  footer{position:fixed; bottom:0; left:0; right:0; padding:20px 26px; font-size:11px; letter-spacing:.14em;
+    color:#5f5749; text-transform:uppercase}
+  footer b{color:var(--dim); font-weight:400}
+  @media (max-width:520px){ .die{width:88px;height:88px;font-size:28px} .line{min-height:5.6em} }
+</style>
+</head>
+<body>
+<header><span>one move ahead</span><span>for Darko</span></header>
+
+<main>
+  <h1>roll</h1>
+  <div class="die" id="die" role="button" tabindex="0" aria-label="roll the die">20</div>
+  <div class="rule"></div>
+  <p class="line" id="line" aria-live="polite"></p>
+  <button class="again" id="again">again</button>
+</main>
+
+<footer>one sentence each, never more than one move ahead &middot; <b>olivia &amp; auran</b></footer>
+
+<script>
+const WHO = ["The innkeeper","A drunk cartographer","The youngest person in the room","A dog with a job",
+"The ferryman's cousin","Someone who has been waiting outside","A retired duelist","The person holding the lamp",
+"Two children, badly briefed","The one who kept the minutes","A stranger with the right coat","The last of the household",
+"A keeper of the keys","Someone who used to live here","The cook, off duty","A neighbour with a cart",
+"Whichever of them has the map","A person who will not give their name","The oldest resident","Someone on the wrong side of the river",
+"The one carrying the box","A visitor who arrived too early","The bell-ringer","A cousin nobody claims",
+"The one asleep in the good chair"];
+
+const WANT = ["wants the lamp lit before the tide","wants the true answer about the will","wants the last of the bread",
+"wants to be told they can stay","wants the door left open","wants the debt in writing","wants a name for the boat",
+"wants the room changed back","wants to hear it in their own language","wants the ledger read aloud",
+"wants someone to take the other end","wants the fire moved","wants the letter back","wants the cup that was promised",
+"wants the road that isn't on the map","wants the argument finished","wants to be forgiven out loud",
+"wants the key that doesn't fit anything","wants the chest brought down","wants the hour to be theirs",
+"wants to be missed","wants the rest of the song","wants the count done properly","wants the window unboarded",
+"wants the apology measured out"];
+
+const OBSTACLE = ["Nobody will look at them","The door is barred from the far side","There is ice on the step",
+"Someone is already lying about it","The lamp has run out","They are the only one who saw",
+"It costs more than anyone brought","The one who agrees is the one who can't help",
+"You are the third person they've asked","Their hands won't stay still",
+"The room has already decided","It has been promised to somebody else",
+"There is a bell in the middle of it","One of them can't hear","They keep starting at the beginning",
+"The right person is asleep","There is a dog in the way and it means well","The tide is not waiting",
+"Two of them are the same person","It must be decided before the bread's done",
+"Nothing in the room is dry","A door closes somewhere above","The floor has been swept and they won't step on it",
+"They brought a witness nobody trusts","The story only works if nobody checks"];
+
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const die = document.getElementById('die');
+const out = document.getElementById('line');
+const again = document.getElementById('again');
+let rolling = false;
+
+function roll(){
+  if(rolling) return; rolling = true;
+  die.classList.remove('twenty','one');
+  die.classList.add('rolling');
+  out.innerHTML = '';
+  again.classList.remove('show');
+
+  let ticks = 0;
+  const spin = setInterval(()=>{ die.textContent = 1 + Math.floor(Math.random()*20); if(++ticks > 9) clearInterval(spin); }, 45);
+
+  setTimeout(()=>{
+    const n = 1 + Math.floor(Math.random()*20);
+    die.textContent = n;
+    die.classList.remove('rolling');
+    if(n === 20) die.classList.add('twenty');
+    if(n === 1) die.classList.add('one');
+
+    const tag = n === 20 ? '<span class="tag lit">a break</span>'
+              : n === 1  ? '<span class="tag bad">a complication</span>' : '';
+    const close = n === 20 ? ' and <em>you are on their side</em>.'
+                : n === 1  ? ' and <em>it is your fault so far</em>.'
+                : '.';
+    out.className = 'line' + (n === 1 ? ' bad' : '');
+    out.innerHTML = tag + '<span class="who">' + pick(WHO) + '</span> ' + pick(WANT) + '. ' + pick(OBSTACLE) + close;
+    again.classList.add('show');
+    rolling = false;
+  }, 500);
+}
+
+die.addEventListener('click', roll);
+die.addEventListener('keydown', e => { if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); roll(); }});
+again.addEventListener('click', roll);
+document.addEventListener('keydown', e => { if(e.key === ' '){ e.preventDefault(); roll(); }});
+</script>
+</body>
+</html>
